@@ -160,11 +160,13 @@ app.command.ExportSpriteSheet{
 	extrude = false
 }
 
--- Build output JSON
-local result = string.format('{"spritesheet_path":"%%s","frame_count":%%d', outputPath, #spr.frames)
+-- Build output JSON (escape backslashes/quotes so Windows paths produce valid JSON)
+local outputPathJSON = outputPath:gsub("\\", "\\\\"):gsub('"', '\\"')
+local result = string.format('{"spritesheet_path":"%%s","frame_count":%%d', outputPathJSON, #spr.frames)
 if %t then
 	local jsonPath = outputPath:gsub("%%.%%w+$", ".json")
-	result = result .. string.format(',"metadata_path":"%%s"', jsonPath)
+	local jsonPathJSON = jsonPath:gsub("\\", "\\\\"):gsub('"', '\\"')
+	result = result .. string.format(',"metadata_path":"%%s"', jsonPathJSON)
 end
 result = result .. "}"
 print(result)`, escapedOutput, sheetType, dataFormat, padding, padding, padding, includeJSON)
@@ -287,5 +289,7 @@ local newPath = "%s"
 -- Save to new path
 spr:saveAs(newPath)
 
-print(string.format('{"success":true,"file_path":"%%s"}', newPath))`, escapedPath)
+-- Escape backslashes/quotes so Windows paths produce valid JSON
+local jsonPath = newPath:gsub("\\", "\\\\"):gsub('"', '\\"')
+print(string.format('{"success":true,"file_path":"%%s"}', jsonPath))`, escapedPath)
 }
